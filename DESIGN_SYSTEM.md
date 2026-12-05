@@ -17,8 +17,6 @@
 | **Secondary & Captions** | `Inter`, sans-serif | Medium (500) | Normal | `0.01em` | Specifications, prices, metadata |
 | **Alternative Body** | `Andika`, sans-serif | Regular (400) | Normal | Normal | For designated reading flows |
 
-> [!IMPORTANT]
-> **Strict Anti-AI-Slop Rule**: Never use generic rounded bubble fonts, decorative cursives, or inconsistent font combinations. Headings must always remain bold, all-caps architectural NOHEMI, and body copy must remain clean, neutral Inter.
 
 ---
 
