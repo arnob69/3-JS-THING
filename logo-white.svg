@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 44" fill="none">
+  <defs>
+    <linearGradient id="tc-w-top" x1="6" y1="6" x2="36" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF5964"/>
+      <stop offset="100%" stop-color="#EF233C"/>
+    </linearGradient>
+    <linearGradient id="tc-w-left" x1="6" y1="14" x2="21" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EF233C"/>
+      <stop offset="100%" stop-color="#D90429"/>
+    </linearGradient>
+    <linearGradient id="tc-w-right" x1="36" y1="14" x2="21" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D90429"/>
+      <stop offset="100%" stop-color="#9B0014"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Icon Mark (3D Isometric Fabric Prism) -->
+  <g transform="translate(4, 2)">
+    <path d="M19 4.5 L33 12.6 L19 20.7 L5 12.6 Z" fill="url(#tc-w-top)"/>
+    <path d="M5 12.6 L19 20.7 L19 36.8 L5 28.7 Z" fill="url(#tc-w-left)"/>
+    <path d="M19 20.7 L33 12.6 L33 28.7 L19 36.8 Z" fill="url(#tc-w-right)"/>
+    <path d="M19 8.5 L27 13.1 L19 17.7 L11 13.1 Z" fill="#ffffff" fill-opacity="0.4"/>
+  </g>
+
+  <!-- Wordmark in Nohemi Typography -->
+  <text x="46" y="24" font-family="'Nohemi', sans-serif" font-weight="900" font-size="16" fill="#EDF2F4" letter-spacing="-0.02em">THREAD<tspan fill="#EF233C">CRAFT</tspan></text>
+  <text x="46.5" y="35" font-family="'Inter', sans-serif" font-weight="600" font-size="7.5" fill="#8D99AE" letter-spacing="0.22em">3D APPAREL STUDIO</text>
+</svg>

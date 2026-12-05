@@ -1,0 +1,128 @@
+<!doctype html>
+<html>
+<head>
+    <base href="https://playcanv.as/apps/1069ae15/">
+    <meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover' />
+    <meta charset='utf-8'>
+    <link rel="stylesheet" type="text/css" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <title>3D Apparel Viewport</title>
+    <style>
+      body { margin: 0; padding: 0; overflow: hidden; background: #EDF2F4; }
+      #application-canvas { width: 100% !important; height: 100% !important; }
+    </style>
+    <script src="playcanvas-stable.min.js"></script>
+    <script>
+        window.ASSET_PREFIX = "";
+        window.SCRIPT_PREFIX = "";
+        window.SCENE_PATH = "2410319.json";
+        window.CONTEXT_OPTIONS = {
+            'antialias': true,
+            'alpha': false,
+            'preserveDrawingBuffer': true,
+            'deviceTypes': [`webgl2`, `webgl1`],
+            'powerPreference': "high-performance"
+        };
+        window.SCRIPTS = [ 272294263, 272294268, 272294269, 272294270, 273241601, 287169826 ];
+        window.CONFIG_FILENAME = "config.json";
+        window.INPUT_SETTINGS = {
+            useKeyboard: true,
+            useMouse: true,
+            useGamepads: false,
+            useTouch: true
+        };
+        pc.script.legacy = false;
+        window.PRELOAD_MODULES = [
+            {'moduleName' : 'DracoDecoderModule', 'glueUrl' : 'files/assets/275846414/1/draco.wasm.js', 'wasmUrl' : 'files/assets/275846415/1/draco.wasm.wasm', 'fallbackUrl' : 'files/assets/275846413/1/draco.js', 'preload' : true},
+            {'moduleName' : 'BASIS', 'glueUrl' : 'files/assets/295551123/1/basis.wasm.js', 'wasmUrl' : 'files/assets/295551121/1/basis.wasm.wasm', 'fallbackUrl' : 'files/assets/295551122/1/basis.js', 'preload' : false},
+        ];
+    </script>
+</head>
+<body>
+    <script src="__modules__.js"></script>
+    <script src="__start__.js"></script>
+    <script>
+    pc.script.createLoadingScreen(function (app) {
+        var showSplash = function () {
+            var wrapper = document.createElement('div');
+            wrapper.id = 'application-splash-wrapper';
+            wrapper.style.cssText = 'position:fixed;inset:0;background:#EDF2F4;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity 0.4s ease;font-family:sans-serif;';
+
+            wrapper.innerHTML = [
+                '<div style="display:flex;flex-direction:column;align-items:center;gap:16px;">',
+                '  <svg width="48" height="48" viewBox="0 0 48 48" fill="none">',
+                '    <defs>',
+                '      <linearGradient id="tc-top" x1="8" y1="7" x2="40" y2="25" gradientUnits="userSpaceOnUse">',
+                '        <stop offset="0%" stop-color="#FF5964"/>',
+                '        <stop offset="100%" stop-color="#EF233C"/>',
+                '      </linearGradient>',
+                '      <linearGradient id="tc-left" x1="8" y1="16" x2="24" y2="42" gradientUnits="userSpaceOnUse">',
+                '        <stop offset="0%" stop-color="#EF233C"/>',
+                '        <stop offset="100%" stop-color="#D90429"/>',
+                '      </linearGradient>',
+                '      <linearGradient id="tc-right" x1="40" y1="16" x2="24" y2="42" gradientUnits="userSpaceOnUse">',
+                '        <stop offset="0%" stop-color="#D90429"/>',
+                '        <stop offset="100%" stop-color="#9B0014"/>',
+                '      </linearGradient>',
+                '    </defs>',
+                '    <path d="M24 6.5 L39.5 15.4 L24 24.4 L8.5 15.4 Z" fill="url(#tc-top)"/>',
+                '    <path d="M8.5 15.4 L24 24.4 L24 42.4 L8.5 33.4 Z" fill="url(#tc-left)"/>',
+                '    <path d="M24 24.4 L39.5 15.4 L39.5 33.4 L24 42.4 Z" fill="url(#tc-right)"/>',
+                '  </svg>',
+                '  <div style="font-size:12px;font-weight:900;color:#2B2D42;letter-spacing:0.12em;text-transform:uppercase;">',
+                '    THREAD<span style="color:#EF233C;">CRAFT</span> 3D',
+                '  </div>',
+                '  <div style="width:144px;height:4px;background:rgba(43,45,66,0.12);border-radius:4px;overflow:hidden;margin-top:4px;">',
+                '    <div id="custom-progress-bar" style="width:0%;height:100%;background:#EF233C;border-radius:4px;transition:width 0.15s ease;"></div>',
+                '  </div>',
+                '</div>'
+            ].join('\n');
+
+            document.body.appendChild(wrapper);
+        };
+
+        var hideSplash = function () {
+            var splash = document.getElementById('application-splash-wrapper');
+            if (splash) {
+                splash.style.opacity = '0';
+                setTimeout(function () {
+                    if (splash.parentElement) splash.parentElement.removeChild(splash);
+                }, 500);
+            }
+        };
+
+        var setProgress = function (value) {
+            var bar = document.getElementById('custom-progress-bar');
+            if (bar) {
+                value = Math.min(1, Math.max(0, value));
+                bar.style.width = (value * 100) + '%';
+            }
+        };
+
+        showSplash();
+
+        app.on('preload:end', function () {
+            app.off('preload:progress');
+        });
+        app.on('preload:progress', setProgress);
+        app.on('start', function () {
+            hideSplash();
+            try {
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({ type: '3D_READY' }, '*');
+                }
+            } catch(e) {}
+        });
+
+        window.addEventListener('message', function (ev) {
+            if (ev.data === 'rotate front') {
+                var cameraEnt = app.root.findByName('Camera');
+                if (cameraEnt && cameraEnt.script && cameraEnt.script.orbitCamera) {
+                    cameraEnt.script.orbitCamera.reset(0, 0, 0.7);
+                }
+            }
+        });
+    });
+    </script>
+</body>
+</html>

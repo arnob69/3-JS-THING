@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ThreadCraft 3D — 3D Clothing Configurator & Studio</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- 1. Fixed Top Header -->
+  <header class="app-header">
+    <!-- Left: Brand Logo & Studio Pill -->
+    <div class="brand-wrapper">
+      <img src="logo.svg" alt="ThreadCraft 3D Logo" class="brand-logo">
+      <div class="studio-badge">
+        <span class="pulse-dot"></span> 3D Studio
+      </div>
+    </div>
+
+    <!-- Right: Quick Snapshot Button & User Profile Avatar -->
+    <div class="header-actions">
+      <!-- Quick Snapshot Button -->
+      <button onclick="takeSnapshot()" class="btn-icon" title="Save 3D Studio Snapshot" id="btnExportSnapshot">
+        <i data-lucide="camera" style="width: 16px; height: 16px;"></i>
+      </button>
+
+      <!-- Designer Avatar -->
+      <div class="user-profile">
+        <div class="avatar-badge">TC</div>
+        <span class="designer-label" id="headerStudentName">Designer</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. Main Work Area -->
+  <main class="app-main">
+
+    <!-- LEFT DRAWER: Authentic 2-Pane Split (Clothing Rail + Configurator Form) -->
+    <div class="configurator-drawer">
+      
+      <!-- SUB-PANE 1: Vertical Clothing Rail -->
+      <div class="clothing-rail custom-scrollbar">
+        <div class="clothing-rail-title">CLOTHING</div>
+        <nav class="rail-list" id="garmentRail">
+          <!-- Rendered by JS -->
+        </nav>
+      </div>
+
+      <!-- SUB-PANE 2: Form Configuration Body (Color, Size & Design) -->
+      <div class="configurator-body">
+        
+        <!-- Top Segmented Tabs (Color & Size vs Design) -->
+        <div class="tab-header-container">
+          <div class="tab-segmented-bar">
+            <button id="tabBtnSize" onclick="setActiveTab('size')" class="tab-btn active">
+              COLOR & SIZE
+            </button>
+            <button id="tabBtnDesign" onclick="setActiveTab('design')" class="tab-btn">
+              DESIGN
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Tab Content -->
+        <div class="tab-content-scroll custom-scrollbar">
+
+          <!-- TAB 1: COLOR & SIZE -->
+          <div id="tabContentSize" class="tab-panel">
+            
+            <!-- Garment Title & Price -->
+            <div class="garment-title-row">
+              <h1 id="activeGarmentTitle" class="active-garment-name">T-SHIRT</h1>
+              <span id="activeGarmentPrice" class="active-garment-price">199.00 KR.</span>
+            </div>
+
+            <!-- Print Contrast Mode -->
+            <div>
+              <div class="section-caption">GARMENT CONTRAST MODE</div>
+              <div class="contrast-grid">
+                <button type="button" id="btnWhitePrintMode" onclick="setPrintMode('white')" class="contrast-btn active">
+                  <span class="contrast-btn-label">BLACK PRINT</span>
+                  <span class="contrast-btn-sub">Light garments</span>
+                </button>
+                <button type="button" id="btnBlackPrintMode" onclick="setPrintMode('black')" class="contrast-btn">
+                  <span class="contrast-btn-label">WHITE PRINT</span>
+                  <span class="contrast-btn-sub">Dark garments</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Fabric Color Swatches -->
+            <div>
+              <div class="section-caption">COLOR</div>
+              <div class="swatches-flex" id="colorSwatches">
+                <!-- Rendered by JS -->
+              </div>
+              <p id="activeColorName" class="active-color-text">White</p>
+            </div>
+
+            <!-- Size Selection -->
+            <div>
+              <div class="section-caption">SIZE</div>
+              <div class="sizes-flex" id="sizePills">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Back Design Library Preview -->
+            <div style="padding-top: 12px; border-top: 1px solid var(--color-border-subtle);">
+              <div class="section-caption">
+                <i data-lucide="image" style="width: 16px; height: 16px; color: var(--color-accent-crimson);"></i> BACK DESIGN LIBRARY
+              </div>
+              
+              <p style="font-size: 12px; color: var(--color-neutral-slate); margin-bottom: 8px;">Select class graduation country motif:</p>
+              <div class="country-grid" id="countryGrid">
+                <!-- Rendered by JS -->
+              </div>
+
+              <div class="artworks-grid" id="libraryArtworksGrid">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- TAB 2: DESIGN OPTIONS -->
+          <div id="tabContentDesign" class="tab-panel hidden">
+            <h1 style="font-size: 20px; font-weight: 900; letter-spacing: -0.02em;">DESIGN OPTIONS</h1>
+
+            <!-- Chest Area Placement -->
+            <div id="chestAreaSection" style="display: flex; flex-direction: column; gap: 16px;">
+              <div class="section-caption">CHEST AREA</div>
+              
+              <!-- Left Chest -->
+              <div class="design-card" onclick="rotateToCamera('leftChest')">
+                <div class="design-card-header">
+                  <h3 class="design-card-title">Left Chest Emblem</h3>
+                </div>
+                
+                <!-- 3-Segment Selector: Text / Flag / Logo -->
+                <div class="sub-segment-control" onclick="event.stopPropagation()">
+                  <button onclick="setChestType('leftChest', 'text')" id="btnLeftChestText" class="segment-btn active">Text</button>
+                  <button onclick="setChestType('leftChest', 'flag')" id="btnLeftChestFlag" class="segment-btn">Flag</button>
+                  <button onclick="setChestType('leftChest', 'logo')" id="btnLeftChestLogo" class="segment-btn">Logo</button>
+                </div>
+
+                <!-- Left Chest Sub-Form -->
+                <div id="leftChestTextForm" style="display: flex; flex-direction: column; gap: 8px;" onclick="event.stopPropagation()">
+                  <input type="text" id="leftChestTextInput" value="3.B" placeholder="Initials / Class (e.g. 3.B)" class="native-input" onfocus="rotateToCamera('leftChest')" oninput="onCustomDesignChange()">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 12px; color: var(--color-neutral-slate);">Color:</span>
+                    <button onclick="setChestTextColor('leftChest', '#ffffff')" style="width: 20px; height: 20px; border-radius: 4px; border: 1px solid #CBD5E1; background: #ffffff; cursor: pointer;"></button>
+                    <button onclick="setChestTextColor('leftChest', '#000000')" style="width: 20px; height: 20px; border-radius: 4px; border: 1px solid #2B2D42; background: #2B2D42; cursor: pointer;"></button>
+                  </div>
+                </div>
+
+                <div id="leftChestFlagForm" class="flags-grid" style="display: none;" onclick="event.stopPropagation()">
+                  <button id="btnLeftFlag_dk" onclick="setChestFlag('leftChest', 'dk')" class="flag-btn">🇩🇰 Denmark</button>
+                  <button id="btnLeftFlag_se" onclick="setChestFlag('leftChest', 'se')" class="flag-btn">🇸🇪 Sweden</button>
+                  <button id="btnLeftFlag_no" onclick="setChestFlag('leftChest', 'no')" class="flag-btn">🇳🇴 Norway</button>
+                  <button id="btnLeftFlag_eu" onclick="setChestFlag('leftChest', 'eu')" class="flag-btn">🇪🇺 EU</button>
+                </div>
+
+                <div id="leftChestLogoForm" class="logos-grid" style="display: none;" onclick="event.stopPropagation()">
+                  <button id="btnLeftLogo_badge-1" onclick="setChestLogo('leftChest', 'badge-1')" class="logo-option-card">
+                    <img src="assets/badge-1.png" alt="Emblem 1">
+                  </button>
+                  <button id="btnLeftLogo_badge-2" onclick="setChestLogo('leftChest', 'badge-2')" class="logo-option-card">
+                    <img src="assets/badge-2.png" alt="Emblem 2">
+                  </button>
+                </div>
+              </div>
+
+              <!-- Right Chest -->
+              <div class="design-card" onclick="rotateToCamera('rightChest')">
+                <div class="design-card-header">
+                  <h3 class="design-card-title">Right Chest Emblem</h3>
+                </div>
+                <div class="sub-segment-control" onclick="event.stopPropagation()">
+                  <button onclick="setChestType('rightChest', 'text')" id="btnRightChestText" class="segment-btn active">Text</button>
+                  <button onclick="setChestType('rightChest', 'flag')" id="btnRightChestFlag" class="segment-btn">Flag</button>
+                  <button onclick="setChestType('rightChest', 'logo')" id="btnRightChestLogo" class="segment-btn">Logo</button>
+                </div>
+                <div id="rightChestTextForm" onclick="event.stopPropagation()">
+                  <input type="text" id="rightChestTextInput" value="2026" placeholder="Year (e.g. 2026)" class="native-input" onfocus="rotateToCamera('rightChest')" oninput="onCustomDesignChange()">
+                </div>
+                <div id="rightChestFlagForm" class="flags-grid" style="display: none;" onclick="event.stopPropagation()">
+                  <button id="btnRightFlag_dk" onclick="setChestFlag('rightChest', 'dk')" class="flag-btn">🇩🇰 Denmark</button>
+                  <button id="btnRightFlag_se" onclick="setChestFlag('rightChest', 'se')" class="flag-btn">🇸🇪 Sweden</button>
+                  <button id="btnRightFlag_no" onclick="setChestFlag('rightChest', 'no')" class="flag-btn">🇳🇴 Norway</button>
+                  <button id="btnRightFlag_eu" onclick="setChestFlag('rightChest', 'eu')" class="flag-btn">🇪🇺 EU</button>
+                </div>
+                <div id="rightChestLogoForm" class="logos-grid" style="display: none;" onclick="event.stopPropagation()">
+                  <button id="btnRightLogo_badge-1" onclick="setChestLogo('rightChest', 'badge-1')" class="logo-option-card">
+                    <img src="assets/badge-1.png" alt="Emblem 1">
+                  </button>
+                  <button id="btnRightLogo_badge-2" onclick="setChestLogo('rightChest', 'badge-2')" class="logo-option-card">
+                    <img src="assets/badge-2.png" alt="Emblem 2">
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottoms Notice (Hidden for Tops) -->
+            <div id="bottomsDesignNotice" class="bottoms-notice" style="display: none;">
+              <div class="bottoms-notice-title">
+                <i data-lucide="info" style="width: 16px; height: 16px; color: var(--color-accent-crimson);"></i> Bottoms Customization
+              </div>
+              <p class="bottoms-notice-p">Pants and shorts feature rear graphic and class roster printing. Chest and sleeve placements apply to upper-body garments.</p>
+            </div>
+
+            <!-- Sleeves Area -->
+            <div id="sleevesAreaSection" style="display: flex; flex-direction: column; gap: 16px; padding-top: 12px; border-top: 1px solid var(--color-border-subtle);">
+              <div class="section-caption">SLEEVES AREA</div>
+              <div class="design-card" onclick="rotateToCamera('rightSleeve')">
+                <div class="design-card-header">
+                  <h3 class="design-card-title">Right Sleeve Nickname</h3>
+                </div>
+                <div onclick="event.stopPropagation()">
+                  <input type="text" id="sleeveNicknameInput" value="FREDDE" placeholder="Embroidery nickname" class="native-input" onfocus="rotateToCamera('rightSleeve')" oninput="onCustomDesignChange()">
+                </div>
+              </div>
+            </div>
+
+            <!-- Back Design (Custom Names Roster) -->
+            <div style="display: flex; flex-direction: column; gap: 16px; padding-top: 12px; border-top: 1px solid var(--color-border-subtle);">
+              <div class="section-caption">BACK GRAPHIC & CUSTOM ROSTER</div>
+
+              <div class="design-card" onclick="rotateToCamera('backDesign')">
+                <div onclick="event.stopPropagation()">
+                  <label style="font-size: 12px; color: var(--color-neutral-slate); display: block; margin-bottom: 8px;">Custom Back Banner Text:</label>
+                  <input type="text" id="backBannerInput" value="CREW 2026" class="native-input" onfocus="rotateToCamera('backDesign')" oninput="onCustomDesignChange()">
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 8px;" onclick="event.stopPropagation()">
+                  <label style="font-family: var(--font-heading); font-size: 12px; font-weight: 800; color: var(--color-slate-dark); display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                    <i data-lucide="users" style="width: 16px; height: 16px; color: var(--color-accent-crimson);"></i> PRINT CUSTOM NAMES ROSTER (24 NAMES)
+                  </label>
+                  <input type="checkbox" id="checkClassList" checked onchange="onCustomDesignChange()" onclick="rotateToCamera('backDesign')" style="width: 16px; height: 16px; accent-color: var(--color-accent-crimson); cursor: pointer;">
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- BOTTOM ACTION DRAWER: Send Inquiry / Save Changes Button -->
+        <div class="drawer-footer">
+          <button onclick="submitOrderInquiry()" class="btn-primary-cta">
+            <i data-lucide="check" style="width: 16px; height: 16px;"></i> SEND INQUIRY / SAVE CHANGES
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- RIGHT: 3D WebGL Viewport -->
+    <div class="viewport-wrapper">
+      
+      <!-- Floating Badge Top-Left: Model & Color -->
+      <div class="viewport-status-badge">
+        <span id="badgeGarmentName" class="viewport-garment-name">T-SHIRT</span>
+        <span style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--color-accent-crimson);"></span>
+        <span id="badgeColorName" class="viewport-color-name">WHITE</span>
+      </div>
+
+      <!-- Floating Bottom Center: Camera Presets (Front, Back, Chest, Sleeve, 360 Spin) -->
+      <div class="viewport-bottom-bar">
+        <div class="camera-presets-pill">
+          <button onclick="rotateToCamera('front')" class="cam-btn">Front</button>
+          <button onclick="rotateToCamera('backDesign')" class="cam-btn">Back</button>
+          <button id="camBtnLeftChest" onclick="rotateToCamera('leftChest')" class="cam-btn">L. Chest</button>
+          <button id="camBtnRightChest" onclick="rotateToCamera('rightChest')" class="cam-btn">R. Chest</button>
+          <button id="camBtnSleeve" onclick="rotateToCamera('rightSleeve')" class="cam-btn">Sleeve</button>
+          <div id="camDivider" class="cam-divider"></div>
+          <button id="btnAutoSpin" onclick="toggleAutoSpin()" class="btn-auto-spin">
+            <i data-lucide="rotate-cw" style="width: 16px; height: 16px;"></i> 360°
+          </button>
+        </div>
+      </div>
+
+      <!-- 3D Viewport Engines -->
+      <!-- 1. Background Studio PBR Engine (Offline/Fallback) -->
+      <div id="threeContainer" style="width: 100%; height: 100%; position: absolute; inset: 0; z-index: -10; opacity: 0; pointer-events: none;">
+        <canvas id="threeCanvas" style="width: 100%; height: 100%; display: block;"></canvas>
+      </div>
+
+      <!-- 2. Primary 3D Viewport -->
+      <div id="playcanvasContainer" style="width: 100%; height: 100%; position: absolute; inset: 0; background: var(--color-canvas-light);">
+        <iframe id="preview-iframe" src="viewer.html" style="width: 100%; height: 100%; border: 0; background: var(--color-canvas-light);" title="3D Canvas Viewport"></iframe>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Offscreen 2D Dynamic Texture Baker Canvas -->
+  <canvas id="textureCanvas" width="512" height="512" class="hidden"></canvas>
+
+  <script>
+    // State Store
+    const store = {
+      engine: 'playcanvas',
+      activeTab: 'size', // 'size' | 'design'
+      garment: 'T-SHIRT',
+      color: 'White',
+      size: 'L',
+      printMode: 'white', // 'white' (black print on light garment) | 'black' (white print on dark garment)
+      chest: {
+        leftChest: { type: 'text', text: '3.B', color: '#ffffff', flag: 'dk', logo: 'badge-1' },
+        rightChest: { type: 'text', text: '2026', color: '#ffffff', flag: 'dk', logo: 'badge-1' }
+      },
+      sleeveNickname: 'ALEX',
+      backBanner: 'CREW 2026',
+      showClassList: true,
+      selectedCountry: 37, // England
+      selectedBackArtwork: 'assets/back-design-1.png',
+      isSpinning: false,
+      classList: [
+        'Frederik Lind', 'Emma K.', 'Lucas B.', 'Sofie M.', 
+        'Mathias S.', 'Astrid N.', 'Emil J.', 'Ida P.', 
+        'Oliver H.', 'Clara V.', 'Magnus R.', 'Laura T.',
+        'Alexander K.', 'Maja D.', 'Christian O.', 'Sara L.',
+        'Victor F.', 'Julie W.', 'Tobias C.', 'Anna G.',
+        'Nikolaj B.', 'Freja S.', 'Sebastian P.', 'Alma E.'
+      ]
+    };
+
+    // Authentic Garment Inventory from democloth jt array
+    const GARMENTS = [
+      { id: 'T-SHIRT', name: 'T-SHIRT', page: 1, postEx: 'T-Shirt:', price: 199, icon: 'assets/1-COZnzVrn.png' },
+      { id: 'SWEATSHIRT', name: 'SWEATSHIRT', page: 2, postEx: 'SweatShirt:', price: 299, icon: 'assets/2-DkTO5HSK.png' },
+      { id: 'HOODIE', name: 'HOODIE', page: 3, postEx: 'Hoodie:', price: 349, icon: 'assets/3-AoMf4lBT.png' },
+      { id: 'ZIPPERHOODIE', name: 'ZIPPER', page: 4, postEx: 'ZipperHoodie:', price: 399, icon: 'assets/4-B_h-9XQM.png' },
+      { id: 'SWEATPANTS', name: 'PANTS', page: 5, postEx: 'SweatPant:', price: 279, icon: 'assets/5-DYcDMiJu.png' },
+      { id: 'SHORTS', name: 'SHORTS', page: 6, postEx: 'Short:', price: 229, icon: 'assets/6-Dt_ml66A.png' }
+    ];
+
+    // Authentic Color Inventory (Includes exact camelCase playKey for PlayCanvas IPC)
+    const COLORS = [
+      { name: 'White', playKey: 'white', value: '#f8fafc', border: '#e2e8f0', isDark: false },
+      { name: 'Black', playKey: 'black', value: '#111827', border: '#1f2937', isDark: true },
+      { name: 'Navy', playKey: 'navy', value: '#1e293b', border: '#334155', isDark: true },
+      { name: 'Heather Grey', playKey: 'heatherGrey', value: '#9ca3af', border: '#cbd5e1', isDark: false },
+      { name: 'Olive Green', playKey: 'oliveGreen', value: '#4d5d43', border: '#3f4c37', isDark: true },
+      { name: 'Blue', playKey: 'blue', value: '#2563eb', border: '#1d4ed8', isDark: true },
+      { name: 'Red', playKey: 'red', value: '#dc2626', border: '#b91c1c', isDark: true },
+      { name: 'Orange', playKey: 'orange', value: '#ea580c', border: '#c2410c', isDark: true },
+      { name: 'Natural', playKey: 'natural', value: '#f5f0ea', border: '#e5dec9', isDark: false },
+      { name: 'Light Pink', playKey: 'lightPink', value: '#f472b6', border: '#f9a8d4', isDark: false },
+      { name: 'Purple', playKey: 'purple', value: '#7c3aed', border: '#6d28d9', isDark: true }
+    ];
+
+    const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
+
+    // Country Flag Badges Catalog
+    const COUNTRIES = [
+      { id: 37, name: 'England', code: 'GB' },
+      { id: 48, name: 'Danmark', code: 'DK' },
+      { id: 31, name: 'Sverige', code: 'SE' },
+      { id: 49, name: 'Norge', code: 'NO' },
+      { id: 7, name: 'Tyskland', code: 'DE' },
+      { id: 1, name: 'Frankrig', code: 'FR' }
+    ];
+
+    const ARTWORKS = [
+      { id: 183, name: 'Graduation Class 2026', src: 'assets/back-design-1.png' },
+      { id: 82, name: 'School Crest I', src: 'assets/badge-1.png' },
+      { id: 69, name: 'School Crest II', src: 'assets/badge-2.png' }
+    ];
+
+    // Image Caching
+    const imageCache = {};
+    function preloadArtworks() {
+      const list = [
+        ...ARTWORKS,
+        { id: 'badge-1', name: 'Badge 1', src: 'assets/badge-1.png' },
+        { id: 'badge-2', name: 'Badge 2', src: 'assets/badge-2.png' },
+        { id: 998, name: 'Studio Logo Dark', src: 'logo.svg' },
+        { id: 999, name: 'Studio Logo White', src: 'logo-white.svg' }
+      ];
+      list.forEach(item => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          imageCache[item.src] = img;
+          if (item.id) imageCache[item.id] = img;
+          updateTextureOn3D();
+        };
+        img.src = item.src;
+      });
+    }
+
+    // Initialize UI on DOM load
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      renderClothingRail();
+      renderColorSwatches();
+      renderSizePills();
+      renderCountryGrid();
+      renderArtworkCards();
+      initThreeStudio();
+      preloadArtworks();
+    });
+
+    // 1. Render Clothing Rail (Sub-pane 1)
+    function renderClothingRail() {
+      const container = document.getElementById('garmentRail');
+      container.innerHTML = GARMENTS.map(g => {
+        const isSelected = g.id === store.garment;
+        return `
+          <button onclick="selectGarment('${g.id}')" class="rail-item ${isSelected ? 'active' : ''}">
+            <div class="rail-item-icon-box">
+              <img src="${g.icon}" alt="${g.name}" class="rail-item-img">
+            </div>
+            <span class="rail-item-label">${g.name}</span>
+            ${isSelected ? '<div class="rail-item-dot"></div>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // 2. Render Color Swatches
+    function renderColorSwatches() {
+      const container = document.getElementById('colorSwatches');
+      container.innerHTML = COLORS.map(c => {
+        const isSelected = c.name === store.color;
+        return `
+          <button 
+            type="button" 
+            title="${c.name}" 
+            onclick="selectColor('${c.name}')" 
+            class="swatch-btn ${isSelected ? 'active' : ''}"
+            style="background-color: ${c.value};"
+          ></button>
+        `;
+      }).join('');
+    }
+
+    // 3. Render Size Pills
+    function renderSizePills() {
+      const container = document.getElementById('sizePills');
+      container.innerHTML = SIZES.map(s => {
+        const isSelected = s === store.size;
+        return `
+          <button 
+            type="button" 
+            onclick="selectSize('${s}')" 
+            class="size-btn ${isSelected ? 'active' : ''}"
+          >
+            ${s}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // 4. Render Country Grid
+    function renderCountryGrid() {
+      const container = document.getElementById('countryGrid');
+      container.innerHTML = COUNTRIES.map(c => {
+        const isSelected = c.id === store.selectedCountry;
+        return `
+          <button 
+            type="button" 
+            onclick="selectCountry(${c.id})" 
+            class="country-btn ${isSelected ? 'active' : ''}"
+          >
+            ${c.name}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // 5. Render Artwork Cards
+    function renderArtworkCards() {
+      const container = document.getElementById('libraryArtworksGrid');
+      container.innerHTML = ARTWORKS.map(art => {
+        const isSelected = art.src === store.selectedBackArtwork;
+        return `
+          <button 
+            type="button" 
+            onclick="selectBackArtwork('${art.src}')" 
+            class="artwork-card ${isSelected ? 'active' : ''}"
+          >
+            <img src="${art.src}" alt="${art.name}" class="artwork-img">
+            ${isSelected ? `
+              <div class="artwork-check-badge">
+                <i data-lucide="check" style="width: 12px; height: 12px;"></i>
+              </div>
+            ` : ''}
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // Handlers
+    function selectGarment(id) {
+      store.garment = id;
+      const g = GARMENTS.find(item => item.id === id);
+      document.getElementById('activeGarmentTitle').innerText = g.name;
+      document.getElementById('badgeGarmentName').innerText = g.name;
+      document.getElementById('activeGarmentPrice').innerText = `${g.price}.00 kr.`;
+      renderClothingRail();
+
+      // Conditional UI: Bottoms (Sweatpants & Shorts) vs Tops (T-Shirt, Hoodie, etc.)
+      const isBottom = id === 'SWEATPANTS' || id === 'SHORTS';
+      const chestSec = document.getElementById('chestAreaSection');
+      const sleevesSec = document.getElementById('sleevesAreaSection');
+      const bottomsNotice = document.getElementById('bottomsDesignNotice');
+      const camLeft = document.getElementById('camBtnLeftChest');
+      const camRight = document.getElementById('camBtnRightChest');
+      const camSleeve = document.getElementById('camBtnSleeve');
+
+      if (chestSec) chestSec.style.display = isBottom ? 'none' : 'block';
+      if (sleevesSec) sleevesSec.style.display = isBottom ? 'none' : 'block';
+      if (bottomsNotice) bottomsNotice.style.display = isBottom ? 'block' : 'none';
+      if (camLeft) camLeft.style.display = isBottom ? 'none' : 'inline-block';
+      if (camRight) camRight.style.display = isBottom ? 'none' : 'inline-block';
+      if (camSleeve) camSleeve.style.display = isBottom ? 'none' : 'inline-block';
+      
+      // Always rebuild 3D mesh with active color and re-apply decals
+      build3DGarmentGeometry();
+      updateTextureOn3D();
+
+      // IPC to PlayCanvas
+      if (store.engine === 'playcanvas') {
+        const c = COLORS.find(item => item.name === store.color) || COLORS[0];
+        sendPlayCanvasMessage(`Page : ${g.page}`);
+        sendPlayCanvasMessage(`${g.postEx}${c.playKey || c.name.toLowerCase()}`);
+      }
+    }
+
+    function selectColor(colorName) {
+      store.color = colorName;
+      const c = COLORS.find(item => item.name === colorName) || COLORS[0];
+      document.getElementById('activeColorName').innerText = colorName;
+      document.getElementById('badgeColorName').innerText = colorName.toUpperCase();
+      renderColorSwatches();
+
+      // Auto contrast
+      if (c.isDark) {
+        setPrintMode('black', false);
+      } else {
+        setPrintMode('white', false);
+      }
+
+      // Three.js update directly on garment meshes
+      if (threeGarmentMesh) {
+        threeGarmentMesh.traverse(child => {
+          if (child.isMesh && child.name === 'garmentMesh') {
+            child.material.color.set(c.value);
+            child.material.needsUpdate = true;
+          }
+        });
+      }
+
+      // Ensure decal updates on new color
+      updateTextureOn3D();
+
+      // PlayCanvas update with exact camelCase key
+      if (store.engine === 'playcanvas') {
+        const g = GARMENTS.find(item => item.id === store.garment);
+        sendPlayCanvasMessage(`${g.postEx}${c.playKey || c.name.toLowerCase()}`);
+      }
+    }
+
+    function selectSize(size) {
+      store.size = size;
+      renderSizePills();
+    }
+
+    function selectCountry(id) {
+      store.selectedCountry = id;
+      renderCountryGrid();
+    }
+
+    function selectBackArtwork(src) {
+      store.selectedBackArtwork = src;
+      renderArtworkCards();
+      updateTextureOn3D();
+      rotateToCamera('backDesign');
+    }
+
+    function setPrintMode(mode, userClicked = true) {
+      store.printMode = mode;
+      const btnWhite = document.getElementById('btnWhitePrintMode');
+      const btnBlack = document.getElementById('btnBlackPrintMode');
+      if (mode === 'white') {
+        btnWhite.className = 'contrast-btn active';
+        btnBlack.className = 'contrast-btn';
+      } else {
+        btnBlack.className = 'contrast-btn active';
+        btnWhite.className = 'contrast-btn';
+      }
+      updateTextureOn3D();
+    }
+
+    function setActiveTab(tab) {
+      store.activeTab = tab;
+      const btnSize = document.getElementById('tabBtnSize');
+      const btnDesign = document.getElementById('tabBtnDesign');
+      const contentSize = document.getElementById('tabContentSize');
+      const contentDesign = document.getElementById('tabContentDesign');
+
+      if (tab === 'size') {
+        btnSize.className = 'tab-btn active';
+        btnDesign.className = 'tab-btn';
+        contentSize.classList.remove('hidden');
+        contentDesign.classList.add('hidden');
+      } else {
+        btnDesign.className = 'tab-btn active';
+        btnSize.className = 'tab-btn';
+        contentDesign.classList.remove('hidden');
+        contentSize.classList.add('hidden');
+      }
+    }
+
+    function setChestType(chestPos, type) {
+      store.chest[chestPos].type = type;
+      const isLeft = chestPos === 'leftChest';
+      ['text', 'flag', 'logo'].forEach(t => {
+        const btn = document.getElementById(isLeft ? `btnLeftChest${capitalize(t)}` : `btnRightChest${capitalize(t)}`);
+        const form = document.getElementById(isLeft ? `leftChest${capitalize(t)}Form` : `rightChest${capitalize(t)}Form`);
+        if (t === type) {
+          btn.className = 'segment-btn active';
+          form.style.display = t === 'text' ? 'flex' : 'flex';
+          form.classList.remove('hidden');
+        } else {
+          btn.className = 'segment-btn';
+          form.style.display = 'none';
+          form.classList.add('hidden');
+        }
+      });
+      rotateToCamera(chestPos);
+      updateTextureOn3D();
+    }
+
+    function setChestTextColor(pos, col) {
+      store.chest[pos].color = col;
+      updateTextureOn3D();
+    }
+
+    function setChestFlag(pos, flag) {
+      store.chest[pos].flag = flag;
+      renderChestSelectors();
+      rotateToCamera(pos);
+      updateTextureOn3D();
+    }
+
+    function setChestLogo(pos, logo) {
+      store.chest[pos].logo = logo;
+      renderChestSelectors();
+      rotateToCamera(pos);
+      updateTextureOn3D();
+    }
+
+    function onCustomDesignChange() {
+      store.chest.leftChest.text = document.getElementById('leftChestTextInput').value;
+      store.chest.rightChest.text = document.getElementById('rightChestTextInput').value;
+      store.sleeveNickname = document.getElementById('sleeveNicknameInput').value;
+      store.backBanner = document.getElementById('backBannerInput').value;
+      store.showClassList = document.getElementById('checkClassList').checked;
+      updateTextureOn3D();
+    }
+
+    function capitalize(s) {
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    // Engine Switcher
+    function setEngine(mode) {
+      store.engine = mode;
+      const threeCont = document.getElementById('threeContainer');
+      const pcCont = document.getElementById('playcanvasContainer');
+      if (mode === 'three') {
+        if (threeCont) threeCont.classList.remove('hidden');
+        if (pcCont) pcCont.classList.add('hidden');
+      } else {
+        if (threeCont) threeCont.classList.add('hidden');
+        if (pcCont) pcCont.classList.remove('hidden');
+      }
+    }
+
+    function sendPlayCanvasMessage(msg) {
+      const pcIframe = document.getElementById('preview-iframe');
+      if (pcIframe && pcIframe.contentWindow) {
+        pcIframe.contentWindow.postMessage(msg, '*');
+      }
+    }
+
+    function syncAllTo3D() {
+      const g = GARMENTS.find(item => item.id === store.garment);
+      const c = COLORS.find(item => item.name === store.color) || COLORS[0];
+      if (g) sendPlayCanvasMessage(`Page : ${g.page}`);
+      if (g && c) sendPlayCanvasMessage(`${g.postEx}${c.playKey || c.name.toLowerCase()}`);
+      updateTextureOn3D();
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === '3D_READY') {
+        syncAllTo3D();
+      }
+    });
+
+    // Three.js Studio Engine & Smooth Camera Controller
+    let threeScene, threeCamera, threeRenderer, threeControls;
+    let threeGarmentMesh, frontDecalMesh, backDecalMesh;
+    const cameraTargetPos = new THREE.Vector3(0, 0, 2.7);
+    const cameraTargetLook = new THREE.Vector3(0, 0, 0);
+
+    function initThreeStudio() {
+      const canvas = document.getElementById('threeCanvas');
+      const container = document.getElementById('threeContainer');
+
+      threeScene = new THREE.Scene();
+
+      threeCamera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+      threeCamera.position.set(0, 0, 2.7);
+
+      threeRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+      threeRenderer.setSize(container.clientWidth, container.clientHeight);
+      threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      threeControls = new THREE.OrbitControls(threeCamera, canvas);
+      threeControls.enableDamping = true;
+      threeControls.dampingFactor = 0.05;
+      threeControls.minDistance = 1.2;
+      threeControls.maxDistance = 4.5;
+      threeControls.maxPolarAngle = Math.PI / 1.8;
+
+      // Studio Lighting
+      threeScene.add(new THREE.AmbientLight(0xffffff, 0.7));
+      const mainLight = new THREE.DirectionalLight(0xffffff, 0.85);
+      mainLight.position.set(2, 4, 3);
+      threeScene.add(mainLight);
+      const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.5);
+      rimLight.position.set(-2, 1, -3);
+      threeScene.add(rimLight);
+
+      // Shadow Floor
+      const shadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(2, 2),
+        new THREE.MeshBasicMaterial({ color: 0x020617, transparent: true, opacity: 0.45 })
+      );
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = -0.95;
+      threeScene.add(shadow);
+
+      build3DGarmentGeometry();
+      updateTextureOn3D();
+
+      window.addEventListener('resize', onResizeThree);
+      renderThreeLoop();
+    }
+
+    function build3DGarmentGeometry() {
+      if (threeGarmentMesh) threeScene.remove(threeGarmentMesh);
+
+      const group = new THREE.Group();
+      const col = COLORS.find(c => c.name === store.color).value;
+      const fabricMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(col),
+        roughness: 0.85,
+        metalness: 0.05
+      });
+
+      const isHoodie = store.garment === 'HOODIE' || store.garment === 'ZIPPERHOODIE';
+      const isShorts = store.garment === 'SHORTS';
+      const isPants = store.garment === 'SWEATPANTS';
+
+      if (isPants || isShorts) {
+        const legLen = isPants ? 1.4 : 0.6;
+        const leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, legLen, 24), fabricMat);
+        leftLeg.position.set(-0.2, -legLen / 2 + 0.1, 0);
+        leftLeg.name = 'garmentMesh';
+        group.add(leftLeg);
+
+        const rightLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, legLen, 24), fabricMat);
+        rightLeg.position.set(0.2, -legLen / 2 + 0.1, 0);
+        rightLeg.name = 'garmentMesh';
+        group.add(rightLeg);
+
+        const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.4, 0.4, 24), fabricMat);
+        waist.position.y = 0.25;
+        waist.name = 'garmentMesh';
+        group.add(waist);
+
+        // Decal Planes for Pants / Shorts
+        const decalTex = bakeDecalTexture();
+        const decalMat = new THREE.MeshStandardMaterial({
+          map: decalTex,
+          transparent: true,
+          roughness: 0.9,
+          side: THREE.DoubleSide
+        });
+
+        frontDecalMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 0.25), decalMat);
+        frontDecalMesh.position.set(-0.2, 0, 0.16);
+        group.add(frontDecalMesh);
+
+        backDecalMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 0.25), decalMat.clone());
+        backDecalMesh.position.set(0.2, 0, -0.16);
+        backDecalMesh.rotation.y = Math.PI;
+        group.add(backDecalMesh);
+      } else {
+        // Torso
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.48, 1.25, 32), fabricMat);
+        torso.scale.set(1.15, 1, 0.55);
+        torso.name = 'garmentMesh';
+        group.add(torso);
+
+        // Sleeves
+        const sleeveLen = store.garment === 'T-SHIRT' ? 0.45 : 0.85;
+        const sleeveGeo = new THREE.CylinderGeometry(0.2, 0.16, sleeveLen, 24);
+
+        const leftSleeve = new THREE.Mesh(sleeveGeo, fabricMat);
+        leftSleeve.position.set(-0.62, 0.35 - (sleeveLen - 0.45) / 2, 0);
+        leftSleeve.rotation.z = Math.PI / 4.5;
+        leftSleeve.name = 'garmentMesh';
+        group.add(leftSleeve);
+
+        const rightSleeve = new THREE.Mesh(sleeveGeo, fabricMat);
+        rightSleeve.position.set(0.62, 0.35 - (sleeveLen - 0.45) / 2, 0);
+        rightSleeve.rotation.z = -Math.PI / 4.5;
+        rightSleeve.name = 'garmentMesh';
+        group.add(rightSleeve);
+
+        if (isHoodie) {
+          const hood = new THREE.Mesh(new THREE.SphereGeometry(0.35, 24, 24, 0, Math.PI * 2, 0, Math.PI / 1.3), fabricMat);
+          hood.position.set(0, 0.72, -0.1);
+          hood.rotation.x = Math.PI / 4;
+          hood.name = 'garmentMesh';
+          group.add(hood);
+        } else {
+          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.04, 16, 32), fabricMat);
+          collar.position.set(0, 0.63, 0);
+          collar.rotation.x = Math.PI / 2;
+          collar.name = 'garmentMesh';
+          group.add(collar);
+        }
+
+        // Decal Planes
+        const decalTex = bakeDecalTexture();
+        const decalMat = new THREE.MeshStandardMaterial({
+          map: decalTex,
+          transparent: true,
+          roughness: 0.9,
+          side: THREE.DoubleSide
+        });
+
+        frontDecalMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.48), decalMat);
+        frontDecalMesh.position.set(0, 0.1, 0.3);
+        group.add(frontDecalMesh);
+
+        backDecalMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.65), decalMat.clone());
+        backDecalMesh.position.set(0, 0.1, -0.3);
+        backDecalMesh.rotation.y = Math.PI;
+        group.add(backDecalMesh);
+      }
+
+      threeGarmentMesh = group;
+      threeScene.add(threeGarmentMesh);
+    }
+
+    // Decal & Patch Texture Bakers for PlayCanvas & Three.js
+
+    function bakeDecalTexture() {
+      const c = document.getElementById('textureCanvas');
+      return new THREE.CanvasTexture(c);
+    }
+
+    function drawFlag(ctx, flagCode, x, y, w, h) {
+      ctx.save();
+      roundRect(ctx, x, y, w, h, 6);
+      ctx.clip();
+
+      if (flagCode === 'dk') {
+        // Denmark
+        ctx.fillStyle = '#c8102e';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x + w * 0.32, y, w * 0.14, h);
+        ctx.fillRect(x, y + h * 0.43, w, h * 0.14);
+      } else if (flagCode === 'se') {
+        // Sweden
+        ctx.fillStyle = '#005293';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#fecb00';
+        ctx.fillRect(x + w * 0.32, y, w * 0.14, h);
+        ctx.fillRect(x, y + h * 0.43, w, h * 0.14);
+      } else if (flagCode === 'no') {
+        // Norway
+        ctx.fillStyle = '#ba0c2f';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x + w * 0.30, y, w * 0.18, h);
+        ctx.fillRect(x, y + h * 0.41, w, h * 0.18);
+        ctx.fillStyle = '#00205b';
+        ctx.fillRect(x + w * 0.34, y, w * 0.10, h);
+        ctx.fillRect(x, y + h * 0.45, w, h * 0.10);
+      } else if (flagCode === 'eu') {
+        // EU
+        ctx.fillStyle = '#003399';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#ffcc00';
+        const cx = x + w / 2, cy = y + h / 2, r = h * 0.32;
+        for (let i = 0; i < 12; i++) {
+          const angle = (i * Math.PI) / 6;
+          ctx.beginPath();
+          ctx.arc(cx + r * Math.cos(angle), cy + r * Math.sin(angle), Math.max(2, w * 0.02), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText((flagCode || 'FLAG').toUpperCase(), x + w / 2, y + h / 2);
+      }
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // Bakes 320x360 Emblem Patch (Left Chest, Right Chest, Right Sleeve)
+    function bakePatchTextures(opt) {
+      const diffCanvas = document.createElement('canvas');
+      diffCanvas.width = 320;
+      diffCanvas.height = 360;
+      const dCtx = diffCanvas.getContext('2d');
+
+      const opacCanvas = document.createElement('canvas');
+      opacCanvas.width = 320;
+      opacCanvas.height = 360;
+      const oCtx = opacCanvas.getContext('2d');
+
+      // Initialize opacity as solid black (transparent mask)
+      oCtx.fillStyle = '#000000';
+      oCtx.fillRect(0, 0, 320, 360);
+
+      const type = opt.type || 'text';
+
+      if (type === 'text') {
+        const text = (opt.text || '').trim();
+        if (text) {
+          let fontSize = 48;
+          dCtx.font = `bold ${fontSize}px "Plus Jakarta Sans", Arial, sans-serif`;
+          while (dCtx.measureText(text).width > 260 && fontSize > 20) {
+            fontSize -= 2;
+            dCtx.font = `bold ${fontSize}px "Plus Jakarta Sans", Arial, sans-serif`;
+          }
+          dCtx.textAlign = 'center';
+          dCtx.textBaseline = 'middle';
+          dCtx.fillStyle = opt.color || '#ffffff';
+          dCtx.fillText(text, 160, 240);
+
+          oCtx.font = dCtx.font;
+          oCtx.textAlign = 'center';
+          oCtx.textBaseline = 'middle';
+          oCtx.fillStyle = '#ffffff';
+          oCtx.fillText(text, 160, 240);
+        }
+      } else if (type === 'flag') {
+        const flag = opt.flag || 'dk';
+        drawFlag(dCtx, flag, 20, 150, 280, 180);
+
+        oCtx.fillStyle = '#ffffff';
+        roundRect(oCtx, 20, 150, 280, 180, 6);
+        oCtx.fill();
+      } else if (type === 'logo') {
+        const logoKey = opt.logo || 'badge-1';
+        const img = imageCache[logoKey] || imageCache[`assets/${logoKey}.png`] || imageCache['logo-white.svg'];
+        if (img && img.complete && img.naturalWidth > 0) {
+          const aspect = img.naturalWidth / img.naturalHeight;
+          let w = 240, h = 240 / aspect;
+          if (h > 180) { h = 180; w = 180 * aspect; }
+          const x = 160 - w / 2;
+          const y = 240 - h / 2;
+
+          dCtx.drawImage(img, x, y, w, h);
+
+          const tmp = document.createElement('canvas');
+          tmp.width = 320;
+          tmp.height = 360;
+          const tCtx = tmp.getContext('2d');
+          tCtx.drawImage(img, x, y, w, h);
+          try {
+            const imgData = tCtx.getImageData(0, 0, 320, 360);
+            for (let i = 0; i < imgData.data.length; i += 4) {
+              if (imgData.data[i + 3] > 25) {
+                imgData.data[i] = 255;
+                imgData.data[i + 1] = 255;
+                imgData.data[i + 2] = 255;
+                imgData.data[i + 3] = 255;
+              } else {
+                imgData.data[i] = 0;
+                imgData.data[i + 1] = 0;
+                imgData.data[i + 2] = 0;
+                imgData.data[i + 3] = 255;
+              }
+            }
+            oCtx.putImageData(imgData, 0, 0);
+          } catch (e) {
+            oCtx.fillStyle = '#ffffff';
+            roundRect(oCtx, x, y, w, h, 6);
+            oCtx.fill();
+          }
+        }
+      }
+
+      return {
+        diffuse: diffCanvas.toDataURL('image/png'),
+        opacity: opacCanvas.toDataURL('image/png')
+      };
+    }
+
+    // Bakes Back Graphic, Banner Text & Class Roster
+    function bakeBackTextures() {
+      const diffCanvas = document.createElement('canvas');
+      diffCanvas.width = 512;
+      diffCanvas.height = 512;
+      const dCtx = diffCanvas.getContext('2d');
+
+      const opacCanvas = document.createElement('canvas');
+      opacCanvas.width = 512;
+      opacCanvas.height = 512;
+      const oCtx = opacCanvas.getContext('2d');
+
+      oCtx.fillStyle = '#000000';
+      oCtx.fillRect(0, 0, 512, 512);
+
+      // 1. Graphic Artwork from Library
+      const backImg = imageCache[store.selectedBackArtwork];
+      if (backImg && backImg.complete && backImg.naturalWidth > 0) {
+        dCtx.drawImage(backImg, 116, 40, 280, 240);
+
+        const tmp = document.createElement('canvas');
+        tmp.width = 512;
+        tmp.height = 512;
+        const tCtx = tmp.getContext('2d');
+        tCtx.drawImage(backImg, 116, 40, 280, 240);
+        try {
+          const imgData = tCtx.getImageData(0, 0, 512, 512);
+          for (let i = 0; i < imgData.data.length; i += 4) {
+            if (imgData.data[i + 3] > 30) {
+              imgData.data[i] = 255;
+              imgData.data[i + 1] = 255;
+              imgData.data[i + 2] = 255;
+              imgData.data[i + 3] = 255;
+            } else {
+              imgData.data[i] = 0;
+              imgData.data[i + 1] = 0;
+              imgData.data[i + 2] = 0;
+              imgData.data[i + 3] = 255;
+            }
+          }
+          oCtx.putImageData(imgData, 0, 0);
+        } catch (e) {
+          oCtx.fillStyle = '#ffffff';
+          roundRect(oCtx, 116, 40, 280, 240, 6);
+          oCtx.fill();
+        }
+      }
+
+      const textColor = store.printMode === 'black' ? '#ffffff' : '#111827';
+
+      // 2. Custom Back Banner Text
+      if (store.backBanner && store.backBanner.trim()) {
+        dCtx.font = 'bold 36px "Plus Jakarta Sans", sans-serif';
+        dCtx.textAlign = 'center';
+        dCtx.textBaseline = 'middle';
+        dCtx.fillStyle = textColor;
+        dCtx.fillText(store.backBanner.trim(), 256, 310);
+
+        oCtx.font = 'bold 36px "Plus Jakarta Sans", sans-serif';
+        oCtx.textAlign = 'center';
+        oCtx.textBaseline = 'middle';
+        oCtx.fillStyle = '#ffffff';
+        oCtx.fillText(store.backBanner.trim(), 256, 310);
+      }
+
+      // 3. Classmates Names Roster
+      if (store.showClassList && store.classList && store.classList.length > 0) {
+        dCtx.font = '11px "Plus Jakarta Sans", monospace';
+        dCtx.fillStyle = textColor;
+        dCtx.textAlign = 'left';
+
+        oCtx.font = '11px "Plus Jakarta Sans", monospace';
+        oCtx.fillStyle = '#ffffff';
+        oCtx.textAlign = 'left';
+
+        const col1 = store.classList.slice(0, 12);
+        const col2 = store.classList.slice(12, 24);
+        col1.forEach((name, i) => {
+          const y = 350 + i * 13;
+          dCtx.fillText(name, 90, y);
+          oCtx.fillText(name, 90, y);
+        });
+        col2.forEach((name, i) => {
+          const y = 350 + i * 13;
+          dCtx.fillText(name, 270, y);
+          oCtx.fillText(name, 270, y);
+        });
+      }
+
+      return {
+        diffuse: diffCanvas.toDataURL('image/png'),
+        opacity: opacCanvas.toDataURL('image/png')
+      };
+    }
+
+    function renderChestSelectors() {
+      ['text', 'flag', 'logo'].forEach(t => {
+        const btnL = document.getElementById(`btnLeftChest${capitalize(t)}`);
+        const formL = document.getElementById(`leftChest${capitalize(t)}Form`);
+        if (btnL && formL) {
+          if (t === store.chest.leftChest.type) {
+            btnL.className = 'segment-btn active';
+            formL.style.display = 'flex';
+            formL.classList.remove('hidden');
+          } else {
+            btnL.className = 'segment-btn';
+            formL.style.display = 'none';
+            formL.classList.add('hidden');
+          }
+        }
+
+        const btnR = document.getElementById(`btnRightChest${capitalize(t)}`);
+        const formR = document.getElementById(`rightChest${capitalize(t)}Form`);
+        if (btnR && formR) {
+          if (t === store.chest.rightChest.type) {
+            btnR.className = 'segment-btn active';
+            formR.style.display = 'flex';
+            formR.classList.remove('hidden');
+          } else {
+            btnR.className = 'segment-btn';
+            formR.style.display = 'none';
+            formR.classList.add('hidden');
+          }
+        }
+      });
+
+      ['dk', 'se', 'no', 'eu'].forEach(f => {
+        const btnL = document.getElementById(`btnLeftFlag_${f}`);
+        if (btnL) {
+          btnL.className = (store.chest.leftChest.flag === f) ? 'flag-btn active' : 'flag-btn';
+        }
+        const btnR = document.getElementById(`btnRightFlag_${f}`);
+        if (btnR) {
+          btnR.className = (store.chest.rightChest.flag === f) ? 'flag-btn active' : 'flag-btn';
+        }
+      });
+
+      ['badge-1', 'badge-2'].forEach(l => {
+        const btnL = document.getElementById(`btnLeftLogo_${l}`);
+        if (btnL) {
+          btnL.className = (store.chest.leftChest.logo === l) ? 'logo-option-card active' : 'logo-option-card';
+        }
+        const btnR = document.getElementById(`btnRightLogo_${l}`);
+        if (btnR) {
+          btnR.className = (store.chest.rightChest.logo === l) ? 'logo-option-card active' : 'logo-option-card';
+        }
+      });
+    }
+
+    function getGarmentRotateKey(id) {
+      if (id === 'T-SHIRT') return 'tshirt';
+      if (id === 'SWEATSHIRT') return 'sshirt';
+      if (id === 'HOODIE') return 'hoodie';
+      if (id === 'ZIPPERHOODIE') return 'zhoodie';
+      if (id === 'SWEATPANTS') return 'pant';
+      if (id === 'SHORTS') return 'shorts';
+      return id.toLowerCase();
+    }
+
+    function updateTextureOn3D() {
+      const g = GARMENTS.find(item => item.id === store.garment);
+      if (!g) return;
+
+      // 1. Bake Left Chest
+      const leftChestTex = bakePatchTextures(store.chest.leftChest);
+      sendPlayCanvasMessage(`${g.postEx}leftChest_diffuse: ${leftChestTex.diffuse}`);
+      sendPlayCanvasMessage(`${g.postEx}leftChest_opacity: ${leftChestTex.opacity}`);
+
+      // 2. Bake Right Chest
+      const rightChestTex = bakePatchTextures(store.chest.rightChest);
+      sendPlayCanvasMessage(`${g.postEx}rightChest_diffuse: ${rightChestTex.diffuse}`);
+      sendPlayCanvasMessage(`${g.postEx}rightChest_opacity: ${rightChestTex.opacity}`);
+
+      // 3. Bake Right Sleeve
+      const sleeveTex = bakePatchTextures({
+        type: 'text',
+        text: store.sleeveNickname,
+        color: store.printMode === 'black' ? '#ffffff' : '#111827'
+      });
+      sendPlayCanvasMessage(`${g.postEx}rightSleeve_diffuse: ${sleeveTex.diffuse}`);
+      sendPlayCanvasMessage(`${g.postEx}rightSleeve_opacity: ${sleeveTex.opacity}`);
+
+      // 4. Bake Back Artwork & Roster
+      const backTex = bakeBackTextures();
+      sendPlayCanvasMessage(`${g.postEx}back_diffuse: ${backTex.diffuse}`);
+      sendPlayCanvasMessage(`${g.postEx}back_opacity: ${backTex.opacity}`);
+
+      // Also update Three.js decal texture if needed
+      const texCanvas = document.getElementById('textureCanvas');
+      if (texCanvas) {
+        const tCtx = texCanvas.getContext('2d');
+        const img = new Image();
+        img.onload = () => {
+          tCtx.clearRect(0, 0, 512, 512);
+          tCtx.drawImage(img, 0, 0);
+          if (backDecalMesh && backDecalMesh.material) {
+            backDecalMesh.material.map = new THREE.CanvasTexture(texCanvas);
+            backDecalMesh.material.needsUpdate = true;
+          }
+        };
+        img.src = backTex.diffuse;
+      }
+
+      renderChestSelectors();
+    }
+
+    // Camera Presets with Smooth Gliding Animation
+    function rotateToCamera(view) {
+      if (view === 'front') {
+        cameraTargetPos.set(0, 0, 2.7);
+        cameraTargetLook.set(0, 0, 0);
+      } else if (view === 'backDesign') {
+        cameraTargetPos.set(0, 0, -2.7);
+        cameraTargetLook.set(0, 0, 0);
+      } else if (view === 'leftChest') {
+        cameraTargetPos.set(-0.4, 0.15, 1.5);
+        cameraTargetLook.set(-0.15, 0.1, 0);
+      } else if (view === 'rightChest') {
+        cameraTargetPos.set(0.4, 0.15, 1.5);
+        cameraTargetLook.set(0.15, 0.1, 0);
+      } else if (view === 'rightSleeve') {
+        cameraTargetPos.set(1.6, 0.2, 1.1);
+        cameraTargetLook.set(0.35, 0.2, 0);
+      }
+
+      // PlayCanvas camera commands
+      const g = GARMENTS.find(item => item.id === store.garment);
+      if (g) {
+        const gName = getGarmentRotateKey(g.id);
+        if (view === 'backDesign') sendPlayCanvasMessage(`rotate ${gName} backDesign`);
+        else if (view === 'leftChest') sendPlayCanvasMessage(`rotate ${gName} leftChest`);
+        else if (view === 'rightChest') sendPlayCanvasMessage(`rotate ${gName} rightChest`);
+        else if (view === 'rightSleeve') sendPlayCanvasMessage(`rotate ${gName} rightSleeve`);
+        else if (view === 'front') sendPlayCanvasMessage(`rotate front`);
+      }
+    }
+
+    function toggleAutoSpin() {
+      store.isSpinning = !store.isSpinning;
+      document.getElementById('btnAutoSpin').classList.toggle('active', store.isSpinning);
+    }
+
+    function renderThreeLoop() {
+      requestAnimationFrame(renderThreeLoop);
+      if (threeControls && threeCamera) {
+        // Smooth camera lerp
+        threeCamera.position.lerp(cameraTargetPos, 0.08);
+        threeControls.target.lerp(cameraTargetLook, 0.08);
+        threeControls.update();
+      }
+      if (store.isSpinning && threeGarmentMesh) {
+        threeGarmentMesh.rotation.y += 0.015;
+      }
+      if (threeRenderer && threeScene && threeCamera) {
+        threeRenderer.render(threeScene, threeCamera);
+      }
+    }
+
+    function onResizeThree() {
+      const container = document.getElementById('threeContainer');
+      if (!container || !threeCamera || !threeRenderer) return;
+      threeCamera.aspect = container.clientWidth / container.clientHeight;
+      threeCamera.updateProjectionMatrix();
+      threeRenderer.setSize(container.clientWidth, container.clientHeight);
+    }
+
+    function takeSnapshot() {
+      // 1. Get source canvas: prefer live 3D viewer canvas, fallback to Three studio
+      let sourceCanvas = null;
+      try {
+        const pcIframe = document.getElementById('preview-iframe');
+        if (pcIframe && pcIframe.contentDocument) {
+          const c = pcIframe.contentDocument.querySelector('canvas');
+          if (c && c.width > 0 && c.height > 0) sourceCanvas = c;
+        }
+      } catch (e) {}
+
+      if (!sourceCanvas && threeRenderer && threeScene && threeCamera) {
+        threeRenderer.render(threeScene, threeCamera);
+        if (threeRenderer.domElement && threeRenderer.domElement.width > 0) {
+          sourceCanvas = threeRenderer.domElement;
+        }
+      }
+
+      if (!sourceCanvas || sourceCanvas.width === 0 || sourceCanvas.height === 0) return;
+
+      // 2. High-resolution presentation canvas (1200x1200px)
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = 1200;
+      exportCanvas.height = 1200;
+      const ctx = exportCanvas.getContext('2d');
+
+      // Studio background gradient
+      const grad = ctx.createRadialGradient(600, 520, 80, 600, 600, 750);
+      grad.addColorStop(0, '#1e293b');
+      grad.addColorStop(0.7, '#0f172a');
+      grad.addColorStop(1, '#020617');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1200, 1200);
+
+      // Floor glow
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.beginPath();
+      ctx.ellipse(600, 960, 420, 90, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw the actual rendered 3D garment
+      ctx.drawImage(sourceCanvas, 0, 0, 1200, 1200);
+
+      // Logo watermark
+      const logo = imageCache['logo-white.svg'];
+      if (logo && logo.complete && logo.naturalWidth > 0) {
+        ctx.drawImage(logo, 50, 48, 190, 40);
+      } else {
+        ctx.font = '900 22px "Nohemi", sans-serif';
+        ctx.fillStyle = '#EF233C';
+        ctx.fillText('THREADCRAFT 3D', 50, 80);
+      }
+
+      // Garment specs header
+      const g = GARMENTS.find(item => item.id === store.garment);
+      ctx.font = '900 22px "Nohemi", sans-serif';
+      ctx.fillStyle = '#EDF2F4';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${g.name} • ${store.color.toUpperCase()}`, 1150, 75);
+
+      ctx.font = '14px "Inter", sans-serif';
+      ctx.fillStyle = '#8D99AE';
+      ctx.fillText(`Size: ${store.size} • ${store.backBanner || 'Custom Print'}`, 1150, 105);
+
+      if (store.sleeveNickname) {
+        ctx.font = '700 13px "Nohemi", monospace';
+        ctx.fillStyle = '#EF233C';
+        ctx.fillText(`Sleeve: ${store.sleeveNickname}`, 1150, 130);
+      }
+
+      // Footer timestamp
+      ctx.textAlign = 'left';
+      ctx.font = '12px "Inter", sans-serif';
+      ctx.fillStyle = 'rgba(237, 242, 244, 0.45)';
+      ctx.fillText(`ThreadCraft 3D Studio • ${new Date().toLocaleDateString()}`, 50, 1150);
+
+      // Trigger download
+      const dataUrl = exportCanvas.toDataURL('image/png', 1.0);
+      const a = document.createElement('a');
+      a.download = `ThreadCraft_${store.garment}_${store.color}_${store.size}.png`;
+      a.href = dataUrl;
+      a.click();
+
+      showToast(`📸 Snapshot saved: ${g.name} (${store.color})`);
+    }
+
+    function showToast(msg) {
+      let toast = document.getElementById('appToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'appToast';
+        toast.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#2B2D42;color:#ffffff;font-family:Nohemi,sans-serif;font-weight:700;font-size:12px;line-height:1em;padding:8px 16px;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);z-index:9999;transition:all 0.2s ease;pointer-events:none;text-transform:uppercase;';
+        document.body.appendChild(toast);
+      }
+      toast.innerText = msg;
+      toast.style.opacity = '1';
+      toast.style.transform = 'translate(-50%, -10px)';
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%, 0)';
+      }, 2500);
+    }
+
+    // --- Pluggable Django REST API Integration ---
+    const DJANGO_CONFIG = {
+      apiUrl: window.DJANGO_API_URL || 'http://127.0.0.1:8000/api',
+      endpoints: {
+        orders: '/orders/',
+        garments: '/garments/',
+        artworks: '/artworks/'
+      }
+    };
+
+    function buildOrderPayload() {
+      const g = GARMENTS.find(item => item.id === store.garment);
+      return {
+        application: "ThreadCraft 3D Studio Configurator",
+        orderDate: new Date().toISOString(),
+        garment: {
+          model: g.name,
+          color: store.color,
+          size: store.size,
+          price: g.price + " DKK"
+        },
+        customizations: {
+          leftChest: store.chest.leftChest,
+          rightChest: store.chest.rightChest,
+          sleeveNickname: store.sleeveNickname,
+          backBanner: store.backBanner,
+          classListIncluded: store.showClassList,
+          classList: store.showClassList ? store.classList : []
+        }
+      };
+    }
+
+    async function sendOrderToDjango(orderData) {
+      try {
+        const response = await fetch(`${DJANGO_CONFIG.apiUrl}${DJANGO_CONFIG.endpoints.orders}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(orderData)
+        });
+        if (response.ok) {
+          const res = await response.json();
+          showToast(`✅ Order #${res.id || 'RECORDED'} synced to Django!`);
+          return res;
+        }
+      } catch (err) {
+        // Backend not running yet (demo/offline mode)
+        console.log('Django API not reachable, running in standalone client mode.');
+      }
+      return null;
+    }
+
+    async function submitOrderInquiry() {
+      const g = GARMENTS.find(item => item.id === store.garment);
+      const modal = document.getElementById('orderModal');
+      document.getElementById('modalGarmentDetail').innerText = `${g.name} • ${store.color.toUpperCase()} (Size ${store.size})`;
+      document.getElementById('modalBackDetail').innerText = `Back: ${store.backBanner} ${store.showClassList ? '(+ 24 Member Names)' : ''}`;
+      document.getElementById('modalChestDetail').innerText = `Chest: Left (${store.chest.leftChest.type}: ${store.chest.leftChest.text || store.chest.leftChest.flag || store.chest.leftChest.logo}) • Right (${store.chest.rightChest.type}: ${store.chest.rightChest.text || store.chest.rightChest.flag})`;
+      document.getElementById('modalSleeveDetail').innerText = `Sleeve: ${store.sleeveNickname || 'None'}`;
+      document.getElementById('modalPriceDetail').innerText = `${g.price}.00 DKK`;
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+
+      const payload = buildOrderPayload();
+      await sendOrderToDjango(payload);
+    }
+
+    function closeOrderModal() {
+      document.getElementById('orderModal').classList.add('hidden');
+    }
+
+    function downloadOrderJSON() {
+      const g = GARMENTS.find(item => item.id === store.garment);
+      const data = buildOrderPayload();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.download = `threadcraft-order-${g.name.toLowerCase()}-${store.color.toLowerCase()}.json`;
+      a.href = URL.createObjectURL(blob);
+      a.click();
+    }
+  </script>
+
+  <!-- Order Confirmation Modal (Handcrafted Pure CSS) -->
+  <div id="orderModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <button onclick="closeOrderModal()" class="modal-close-btn" title="Close">
+        <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+      </button>
+      <div class="modal-header-row">
+        <div class="modal-header-icon">
+          <i data-lucide="check-circle" style="width: 24px; height: 24px;"></i>
+        </div>
+        <div>
+          <h3 class="modal-title">CUSTOM ORDER INQUIRY</h3>
+          <p class="modal-subtitle">ThreadCraft 3D • Apparel Studio</p>
+        </div>
+      </div>
+      
+      <div class="modal-summary-card">
+        <div style="display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--color-border-subtle);">
+          <span style="font-family: var(--font-heading); font-weight: 800; font-size: 12px; color: var(--color-slate-dark);" id="modalGarmentDetail">HOODIE • NAVY</span>
+          <span style="font-family: var(--font-heading); font-weight: 800; font-size: 12px; color: var(--color-accent-crimson);" id="modalPriceDetail">349.00 DKK</span>
+        </div>
+        <p id="modalBackDetail" class="modal-summary-item">Back: CREW 2026</p>
+        <p id="modalChestDetail" class="modal-summary-item">Chest: Left & Right</p>
+        <p id="modalSleeveDetail" class="modal-summary-item">Sleeve: ALEX</p>
+      </div>
+
+      <div class="modal-actions">
+        <button onclick="downloadOrderJSON()" class="btn-modal-download">
+          <i data-lucide="download" style="width: 16px; height: 16px;"></i> DOWNLOAD JSON
+        </button>
+        <button onclick="closeOrderModal()" class="btn-modal-close">
+          FÆRDIG / LUK
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

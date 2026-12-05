@@ -1,0 +1,20 @@
+{
+  "name": "threadcraft-3d-studio",
+  "version": "1.0.0",
+  "description": "High-performance 3D Clothing & Apparel Configurator Studio built with Three.js and WebGL",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "3d",
+    "clothing-configurator",
+    "webgl",
+    "threejs",
+    "apparel-studio",
+    "portfolio-project"
+  ],
+  "author": "Portfolio Project",
+  "license": "MIT"
+}
+

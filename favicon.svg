@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="tc-fav-top" x1="8" y1="7" x2="40" y2="25" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF5964"/>
+      <stop offset="100%" stop-color="#EF233C"/>
+    </linearGradient>
+    <linearGradient id="tc-fav-left" x1="8" y1="16" x2="24" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EF233C"/>
+      <stop offset="100%" stop-color="#D90429"/>
+    </linearGradient>
+    <linearGradient id="tc-fav-right" x1="40" y1="16" x2="24" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D90429"/>
+      <stop offset="100%" stop-color="#9B0014"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="4" fill="#2B2D42"/>
+  <path d="M24 8.5 L37 16.1 L24 23.7 L11 16.1 Z" fill="url(#tc-fav-top)"/>
+  <path d="M11 16.1 L24 23.7 L24 38.9 L11 31.3 Z" fill="url(#tc-fav-left)"/>
+  <path d="M24 23.7 L37 16.1 L37 31.3 L24 38.9 Z" fill="url(#tc-fav-right)"/>
+  <path d="M24 12.3 L31 16.4 L24 20.5 L17 16.4 Z" fill="#ffffff" fill-opacity="0.35"/>
+</svg>
